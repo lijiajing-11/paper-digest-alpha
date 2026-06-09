@@ -2,7 +2,9 @@
 
 # 📄 paper-digest
 
-**AI 论文每日摘要工具** — 从 arXiv 抓取、按兴趣排序、自动摘要、终端输出
+**Your daily arXiv companion — zero cost, zero cloud dependency, zero friction.**
+
+从 arXiv 抓取最新论文、按兴趣 TF-IDF 排序、结构化摘要、终端一键输出。
 
 [![CI](https://github.com/alpha/paper-digest/actions/workflows/ci.yml/badge.svg)](https://github.com/alpha/paper-digest/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/alpha/paper-digest/branch/main/graph/badge.svg)](https://codecov.io/gh/alpha/paper-digest)
@@ -11,7 +13,7 @@
 ![Tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)
 
 **No LLM required. No API keys. No monthly bills.**  
-Rules-based summarization that works offline, out of the box.
+Rules-based summarization that runs on your machine, offline-capable once cached.
 
 </div>
 
@@ -48,6 +50,17 @@ pip install -e .
 ```
 
 **需要 Python 3.10+**，仅依赖 `requests` + `rich`。
+
+---
+
+## ⚡ Quick Start — 30 seconds to first digest
+
+```bash
+pip install paper-digest
+paper-digest digest --topic "RAG" --top 5
+```
+
+Rich-formatted results appear in your terminal immediately. Add `--output digest.md` to save as Markdown.
 
 ---
 
@@ -164,13 +177,14 @@ paper-digest/
 | 输出 | 终端（rich 表格）+ Markdown | Web 界面 | 终端 | API 响应 |
 | 推送 | 🚧 多渠道 | 内建 | 无 | 无 |
 | API Key 需求 | ❌ 无 | ❌ 无 | ✅ OpenAI | ✅ |
+| 离线可用（缓存后） | ✅ 是 | ❌ 需联网 | ❌ 需 LLM API | ❌ 仅在线 |
 | 测试覆盖 | ✅ 65 测试，全绿 | ❌ 不明确 | ❌ 不明确 | N/A |
 
 **paper-digest = 零配置 + 零成本 + 零 LLM 依赖**。开箱即用，适合：
 
-- 每天想快速扫一遍 arXiv 新论文的研究者
-- 没有 API Key 预算的个人或小团队
-- 需要离线环境（内网、数据隔离）的用户
+- **研究者**：每天 30 秒扫完当天 arXiv 新论文，不错过重要进展
+- **小团队 / 独立开发者**：无 API Key 预算，不依赖 OpenAI 或任何付费服务
+- **内网 / 隔离环境**：缓存后完全离线可用，数据不出本地
 
 ---
 
