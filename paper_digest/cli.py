@@ -7,6 +7,7 @@ from typing import Any
 from paper_digest.arxiv_client import fetch_papers
 from paper_digest.formatter import export_markdown, print_digest
 from paper_digest.sorter import sort_by_relevance
+from paper_digest.summarizer import generate_summary
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -42,6 +43,9 @@ def _cmd_digest(args: argparse.Namespace) -> int:
 
     if not args.no_sort:
         papers = sort_by_relevance(papers, args.topic)
+
+    for paper in papers:
+        paper["_summary"] = generate_summary(paper)
 
     print_digest(papers, args.topic)
 
