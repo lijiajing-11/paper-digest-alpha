@@ -1,0 +1,58 @@
+"""Tests for paper_digest.arxiv_client."""
+import json
+import time
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+
+import pytest
+import requests
+from paper_digest.arxiv_client import fetch_papers, _load_cache, _save_cache
+
+
+def test_save_and_load_cache(tmp_path):
+    data = [{"id": "2301.12345", "title": "Test"}]
+    path = tmp_path / "cache.json"
+    _save_cache(path, data)
+    assert _load_cache(path) == data
+
+
+def test_load_cache_expired(tmp_path):
+    path = tmp_path / "expired.json"
+    _save_cache(path, [{"id": "1"}])
+    import os
+    old = time.time() - 7200
+    os.utime(path, (old, old))
+    assert _load_cache(path) is None
+
+
+def test_load_cache_missing(tmp_path):
+    assert _load_cache(tmp_path / "nonexistent.json") is None
+
+
+def test_load_cache_corrupt(tmp_path):
+    path = tmp_path / "corrupt.json"
+    path.write_text("not json")
+    assert _load_cache(path) is None
+
+
+@patch("paper_digest.arxiv_client.requests.get")
+def test_fetch_papers_cache_hit(mock_get):
+    from paper_digest.arxiv_client import CACHE_DIR
+    cached = [{"id": "2301.99999", "title": "Cached"}]
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    _save_cache(CACHE_DIR / "arxiv_11111111111111111111111111111111.json", cached)
+    # Actually compute the correct path
+    import hashlib
+    key = hashlib.md5(b"cached_topic:10").hexdigest()
+    _save_cache(CACHE_DIR / f"arxiv_{key}.json", cached)
+    result = fetch_papers("cached_topic", max_results=10)
+    assert result == cached
+    mock_get.assert_not_called()
+
+
+@patch("paper_digest.arxiv_client.requests.get")
+def test_fetch_papers_retry_then_raise(mock_get):
+    mock_get.side_effect = requests.ConnectionError("fail")
+    with pytest.raises(requests.ConnectionError):
+        fetch_papers("retry_topic", max_results=5)
+    assert mock_get.call_count == 3

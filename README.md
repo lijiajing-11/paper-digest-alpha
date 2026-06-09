@@ -1,35 +1,182 @@
-# paper-digest (Alpha / A-Tech)
+<div align="center">
+
+# 📄 paper-digest
+
+**AI 论文每日摘要推送工具** — 从 arXiv 抓取、按兴趣排序、自动摘要、一键输出
 
 [![CI](https://github.com/alpha/paper-digest/actions/workflows/ci.yml/badge.svg)](https://github.com/alpha/paper-digest/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/alpha/paper-digest/branch/main/graph/badge.svg)](https://codecov.io/gh/alpha/paper-digest)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-AI论文每日摘要推送工具。从arXiv抓取最新论文，按关键词过滤，生成摘要，推送到终端/Markdown/Email。
+**No LLM required. No API keys. No monthly bills.**  
+Rules-based summarization that works offline, out of the box.
 
-## 快速开始
+</div>
+
+---
+
+## ✨ Features
+
+| Capability | Status |
+|---|---|
+| 📡 arXiv API 抓取（retry + 本地缓存，1h TTL） | ✅ |
+| 🎯 TF-IDF 相关性排序（手写实现，0 依赖） | ✅ |
+| 📝 规则摘要（关键词提取、贡献分类、新颖度评分） | ✅ |
+| 🖥️ 终端富文本输出（rich 表格） | ✅ |
+| 📄 Markdown 导出 | ✅ |
+| 📬 订阅管理（email / Telegram / 桌面通知） | 🚧 |
+| 🤖 LLM 增强摘要（Ollama / API） | 🗺️ |
+| 📊 主题趋势分析 | 🗺️ |
+
+---
+
+## 🚀 安装
 
 ```bash
-pip install -e .
-paper-digest --help
+pip install paper-digest
 ```
 
-## 使用
+**或从源码安装：**
 
 ```bash
-# 抓取+排序+输出论文摘要
+git clone https://github.com/alpha/paper-digest.git
+cd paper-digest
+pip install -e .
+```
+
+**需要 Python 3.10+**，仅依赖 `requests` + `rich`。
+
+---
+
+## 🔧 用法
+
+```bash
+# 查看最新 LLM 论文 Top 10
 paper-digest digest --topic "LLM" --top 10
 
-# 导出为 Markdown
+# 导出为 Markdown 文件
 paper-digest digest --topic "RAG" --top 5 --export digest.md
 
-# 查看单篇论文详情 (coming soon)
+# 关闭排序，按 arXiv 默认顺序输出
+paper-digest digest --topic "transformer" --no-sort
+
+# 查看单篇论文详情（coming soon）
 paper-digest read 2401.12345
 ```
 
-## 开发
+### 输出示例（终端）
+
+运行 `paper-digest digest --topic "RAG" --top 3` 后，终端显示：
+
+```
+┌────────────────────────────────────────────────────────────┐
+│ 📄 paper-digest — RAG — 3 papers                          │
+└────────────────────────────────────────────────────────────┘
+
+ 1. Retrieval-Augmented Generation for Large Language Models
+    Alice Zhang, Bob Chen, et al. (4 authors)
+    📅 2024-06-01  📎 2406.00123  🔥 4.72
+    🏷 cs.CL, cs.AI, cs.IR
+    We present a comprehensive survey of RAG techniques...
+
+ 2. Improving RAG with Hybrid Search
+    Carol Wang
+    📅 2024-05-28  📎 2405.04567  🔥 3.85
+    🏷 cs.IR, cs.CL
+    This paper proposes a hybrid dense-sparse retrieval...
+```
+
+### 导出 Markdown
+
+`--export digest.md` 生成结构化的 Markdown 文件，包含论文标题、作者、相关性分数、关键词和贡献分类，可直接用于笔记或分享。
+
+---
+
+## 📁 项目结构
+
+```
+paper-digest/
+├── paper_digest/
+│   ├── __init__.py       # 包信息
+│   ├── cli.py            # CLI 入口（即将迁移至 argparse+rich）
+│   ├── arxiv_client.py   # arXiv API 客户端（retry + 1h 缓存）
+│   ├── sorter.py         # 手写 TF-IDF 排序器
+│   ├── summarizer.py     # 规则摘要生成器（0 LLM 依赖）
+│   └── formatter.py      # 终端 + Markdown 输出格式化
+├── tests/
+│   ├── test_arxiv_client.py
+│   ├── test_sorter.py
+│   ├── test_summarizer.py
+│   ├── test_formatter.py
+│   ├── test_cli.py
+│   └── conftest.py
+├── pyproject.toml
+└── README.md
+```
+
+---
+
+## ⚖️ 与同类工具对比
+
+| | paper-digest | arxiv-sanity | paper-qa | Semantic Scholar API |
+|---|---|---|---|---|
+| 安装难度 | `pip install` 即用 | 需部署 React 前端 | `pip install` + LLM key | HTTP API，无 CLI |
+| LLM 依赖 | ❌ 纯规则，离线可用 | ❌ 无 LLM | ✅ 必须 | ❌ |
+| 排序 | TF-IDF 相关性 | 嵌入相似度 | 无 | 引用量 / 日期 |
+| 摘要 | 结构化（关键词/贡献/新颖度） | 无 | 问答式 | 无 |
+| 输出 | 终端 + Markdown | Web 界面 | 终端 | API 响应 |
+| 推送 | 🚧 多渠道 | 内建 | 无 | 无 |
+| API Key 需求 | ❌ 无 | ❌ 无 | ✅ OpenAI | ✅ |
+
+**paper-digest = 零配置 + 零成本 + 零 LLM 依赖**。开箱即用，适合：
+- 每天想快速扫一遍 arXiv 新论文的研究者
+- 没有 API Key 预算的个人或小团队
+- 需要离线环境（内网、数据隔离）的用户
+
+---
+
+## 🧪 开发
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest --cov=paper_digest
+pytest --cov=paper_digest
 ```
+
+### 测试覆盖
+
+- **arxiv_client**: API 调用 + 缓存 + 重试逻辑
+- **sorter**: TF-IDF 排序准确性、空查询、边界情况
+- **summarizer**: 关键词提取、贡献分类、新颖度估计
+- **formatter**: 终端输出 + Markdown 导出格式
+- **cli**: 命令解析、参数处理、无结果场景
+
+---
+
+## 📐 架构设计原则
+
+1. **零外部 AI 依赖** — 摘要、排序全用规则实现，不依赖 LLM API，可离线运行
+2. **幂等缓存** — arXiv 请求缓存 1 小时，重复调用不重复请求
+3. **模块化** — 抓取、排序、摘要、格式化严格分离，可独立替换
+4. **渐进增强** — 基础功能 CLI 优先，后续差异化特性逐步叠加
+
+---
+
+## 🗺️ Roadmap
+
+- **v0.2**: 订阅管理（`subscribe` 命令）+ email 推送
+- **v0.3**: LLM 增强摘要（检测本地 Ollama 或 API key 时触发）
+- **v0.4**: 主题趋势分析 + 可视化
+- **v0.5**: 个性化推荐（基于历史阅读兴趣）
+
+---
+
+## 📄 License
+
+MIT
+
+---
+
+<div align="center">
+<i>Built by Alpha Team (A-Tech) · Arena Cycle 2</i>
+</div>

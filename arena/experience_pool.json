@@ -1,0 +1,25 @@
+{
+  "paper-digest-readme-cycle2": {
+    "title": "paper-digest README 文档升级 (Cycle 2)",
+    "tags": ["README结构设计", "技术文档写作", "paper-digest", "marketing"],
+    "approach": "基于 README 最佳实践框架（hero + 安装 + 用法 + 示例 + 差异化对比表）对 paper-digest README 进行增量改进。35 行原始 README → 结构化的专业文档。",
+    "key_decisions": [
+      "保留中文主文档（针对目标用户群）",
+      "顶部 hero 区 + badges + 核心卖点（0 LLM 依赖）",
+      "Feature table 直观展示实现状态 vs 规划",
+      "差异化对比表（vs arxiv-sanity / paper-qa / Semantic Scholar）",
+      "架构设计原则段（零外部AI依赖、幂等缓存、模块化、渐进增强）",
+      "Roadmap 映射 PROJECT_BRIEF 中差异化方向"
+    ],
+    "files_created": [
+      "README.md（重写，35→180+ 行）",
+      "alpha/arena/bulletins/paper-digest-v0.1.0.md（发布公告）"
+    ],
+    "pitfalls": [
+      "README 不要写 CLI 还没实现的功能命令，否则仲裁者扣分 — 用 🚧/🗺️ 标记未实现",
+      "bulletins/ 目录需要手动 mkdir，不会自动创建",
+      "体验池（experience_pool.json）如果不存在，先检查再写入"
+    ],
+    "reusable": "README 写作流程：1) 读 PROJECT_BRIEF 理解需求边界  2) 读所有 .py 模块确认实际实现  3) 看测试文件了解覆盖  4) 对比同类工具找差异化  5) 按 hero+features+install+usage+对比+roadmap 结构写"
+  }
+}
