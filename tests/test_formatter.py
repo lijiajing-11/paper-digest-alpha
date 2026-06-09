@@ -29,12 +29,31 @@ def test_format_authors_empty():
     assert _format_authors([]) == "Unknown"
 
 
+def test_format_authors_md_empty():
+    """_format_authors_md returns Unknown for empty list."""
+    from paper_digest.formatter import _format_authors_md
+    assert _format_authors_md([]) == "Unknown"
+
+
+def test_format_authors_md_many():
+    """_format_authors_md shows et al. for 4+ authors."""
+    from paper_digest.formatter import _format_authors_md
+    result = _format_authors_md(["Alice", "Bob", "Carol", "Dave"])
+    assert "et al." in result
+    assert "Alice" in result
+
+
 def test_format_date_iso():
     assert _format_date("2023-01-15T00:00:00Z") == "2023-01-15"
 
 
 def test_format_date_empty():
     assert _format_date("") == "Unknown"
+
+
+def test_format_date_invalid():
+    """Invalid date string returns raw prefix."""
+    assert _format_date("not-a-date") == "not-a-date"
 
 
 def test_format_date_partial():

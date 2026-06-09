@@ -78,3 +78,18 @@ def test_fetch_papers_retry_then_raise(mock_get):
     with pytest.raises(requests.ConnectionError):
         fetch_papers("retry_topic", max_results=5)
     assert mock_get.call_count == 3
+
+
+@patch("paper_digest.arxiv_client.requests.get")
+def test_fetch_papers_successful_request(mock_get, sample_arxiv_atom, mock_cache_dir):
+    """fetch_papers makes HTTP request, parses XML, caches result."""
+    clean_xml = sample_arxiv_atom.replace("  # fmt: off", "").replace("  # fmt: on", "")
+    mock_resp = MagicMock()
+    mock_resp.text = clean_xml
+    mock_resp.raise_for_status.return_value = None
+    mock_get.return_value = mock_resp
+
+    result = fetch_papers("test_topic", max_results=2)
+    assert len(result) == 2
+    assert result[0]["id"] == "2401.12345v1"
+    mock_get.assert_called_once()
