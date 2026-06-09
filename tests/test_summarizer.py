@@ -66,6 +66,16 @@ def test_classify_contribution_default():
     assert _classify_contribution("Something about random stuff", "") == "Other"
 
 
+def test_classify_contribution_system_framework():
+    """System/framework keyword detected."""
+    assert _classify_contribution("A new framework for training", "") == "System / Framework"
+
+
+def test_classify_contribution_improvement():
+    """Improvement keyword detected."""
+    assert _classify_contribution("We improve training efficiency", "") == "Improvement"
+
+
 def test_estimate_novelty_high():
     """Novelty score increases with strong signal words."""
     score = _estimate_novelty(
@@ -104,16 +114,45 @@ def test_detect_methodology_not_specified():
     assert "Not specified" == _detect_methodology("We did some stuff")
 
 
-def test_readability_score():
-    """Readability labels are reasonable."""
-    short = _readability_score("Short text with small words.")
-    long = _readability_score(
-        "This paper presents a comprehensive methodological framework for "
-        "investigating the fundamental architectural considerations of "
-        "contemporary natural language processing systems."
-    )
-    assert short in ("Very short", "Accessible", "Moderate", "Dense")
-    assert long in ("Very short", "Accessible", "Moderate", "Dense")
+def test_detect_methodology_rl():
+    """Reinforcement learning detected."""
+    assert "Reinforcement" in _detect_methodology("Using reinforcement learning for...")
+
+
+def test_detect_methodology_representation():
+    """Representation learning detected."""
+    assert "Representation" in _detect_methodology("Our new graph embedding method...")
+
+
+def test_detect_methodology_probabilistic():
+    """Probabilistic method detected."""
+    assert "Probabilistic" in _detect_methodology("A bayesian approach to...")
+
+
+def test_detect_methodology_empirical():
+    """Empirical evaluation detected."""
+    assert "Empirical" in _detect_methodology("Our experimental evaluation shows...")
+
+
+def test_readability_very_short():
+    """Less than 20 words is Very short."""
+    assert _readability_score("A tiny abstract.") == "Very short"
+
+
+def test_readability_accessible():
+    """Short average word length is Accessible."""
+    text = "this paper has a new and nice way to run some big model tasks faster than old slow ones " * 2
+    words = text.split()
+    assert len(words) >= 20, f"need 20+ words, got {len(words)}"
+    assert _readability_score(text) == "Accessible"
+
+
+def test_readability_dense():
+    """Long average word length is Dense."""
+    text = "contemplating methodological considerations for sophisticated architectural implementations " * 3
+    words = text.split()
+    assert len(words) >= 20, f"need 20+ words, got {len(words)}"
+    assert _readability_score(text) == "Dense"
 
 
 def test_extract_findings():
