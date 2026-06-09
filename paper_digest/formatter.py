@@ -127,3 +127,66 @@ def _format_date(date_str: str) -> str:
         return dt.strftime("%Y-%m-%d")
     except (ValueError, TypeError):
         return date_str[:10]
+
+
+def print_single_paper(paper: dict[str, Any]) -> None:
+    """Print full details of a single paper in a rich panel."""
+    console.print()
+    title = paper.get("title", "Untitled")
+    authors = _format_authors(paper.get("authors", []))
+    published = _format_date(paper.get("published", ""))
+    arxiv_id = paper.get("id", "")
+    cats = ", ".join(paper.get("categories", []))
+    summary = paper.get("summary", "")
+    summary_info = paper.get("_summary", {})
+    relevance = paper.get("_relevance", 0)
+
+    header = Text()
+    header.append(f"{title}\n", style="bold white")
+    header.append(f"{authors}\n", style="italic green")
+    header.append(f"📅 {published}  ", style="cyan")
+    header.append(f"📎 {arxiv_id}", style="blue")
+    if relevance:
+        header.append(f"  🔥 {relevance:.2f}", style="yellow")
+    if cats:
+        header.append(f"\n🏷 {cats}", style="magenta")
+
+    console.print(Panel(header, border_style="cyan", title="📄 Paper Details"))
+    console.print()
+
+    if summary:
+        console.print("[bold cyan]Abstract[/]")
+        console.print(f"{summary.strip()}")
+        console.print()
+
+    if summary_info:
+        summary_text = Text()
+        if summary_info.get("keywords"):
+            kw = ", ".join(summary_info["keywords"])
+            summary_text.append("🔑 Keywords: ", style="bold")
+            summary_text.append(f"{kw}\n", style="yellow")
+        if summary_info.get("contribution_type"):
+            ct = summary_info["contribution_type"]
+            summary_text.append("🔬 Type: ", style="bold")
+            summary_text.append(f"{ct}\n", style="green")
+        if "novelty_score" in summary_info:
+            ns = summary_info["novelty_score"]
+            summary_text.append("💡 Novelty: ", style="bold")
+            summary_text.append(f"{ns}/10\n", style="cyan")
+        if summary_info.get("methodology"):
+            mt = summary_info["methodology"]
+            summary_text.append("🛠️ Methodology: ", style="bold")
+            summary_text.append(f"{mt}\n", style="blue")
+        if summary_info.get("readability"):
+            rb = summary_info["readability"]
+            summary_text.append("📖 Readability: ", style="bold")
+            summary_text.append(f"{rb}\n", style="magenta")
+        if summary_info.get("key_findings"):
+            findings = summary_info["key_findings"]
+            summary_text.append("✨ Key Findings:\n", style="bold")
+            for f in findings[:5]:
+                summary_text.append(f"  • {f}\n", style="white")
+
+        if summary_text.plain:
+            console.print(Panel(summary_text, border_style="green", title="📊 Summary"))
+            console.print()

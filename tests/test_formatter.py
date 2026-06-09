@@ -4,6 +4,7 @@ from paper_digest.formatter import (
     _format_date,
     export_markdown,
     print_digest,
+    print_single_paper,
 )
 
 
@@ -111,3 +112,45 @@ def test_print_digest_no_crash(capsys):
     captured = capsys.readouterr()
     assert "Test Paper" in captured.out
     assert "LLM" in captured.out
+
+
+def test_print_single_paper_basic(capsys):
+    """print_single_paper displays paper details."""
+    paper = {
+        "title": "Test Paper",
+        "authors": ["Alice", "Bob"],
+        "summary": "This is a detailed abstract.",
+        "published": "2023-01-15T00:00:00Z",
+        "id": "2301.12345",
+        "categories": ["cs.CL", "cs.AI"],
+        "_relevance": 0.85,
+        "_summary": {
+            "keywords": ["llm", "attention"],
+            "contribution_type": "Method / Algorithm",
+            "novelty_score": 7,
+            "methodology": "transformer",
+            "readability": "clear",
+            "key_findings": ["Finding 1", "Finding 2"],
+        }
+    }
+    print_single_paper(paper)
+    captured = capsys.readouterr()
+    assert "Test Paper" in captured.out
+    assert "Alice" in captured.out
+    assert "detailed abstract" in captured.out
+    assert "Keywords" in captured.out or "keywords" in captured.out.lower()
+
+
+def test_print_single_paper_minimal(capsys):
+    """print_single_paper works with minimal paper data."""
+    paper = {
+        "title": "Minimal Paper",
+        "authors": [],
+        "summary": "",
+        "published": "",
+        "id": "unknown",
+        "categories": [],
+    }
+    print_single_paper(paper)
+    captured = capsys.readouterr()
+    assert "Minimal Paper" in captured.out

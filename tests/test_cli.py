@@ -51,12 +51,28 @@ def test_main_subscribe_placeholder(capsys):
     assert "coming soon" in captured.out.lower()
 
 
-def test_main_read_placeholder(capsys):
-    """read command shows coming soon message."""
+@patch("paper_digest.cli.fetch_by_id")
+def test_main_read_basic(mock_fetch_by_id, capsys):
+    """read command fetches and displays single paper."""
+    mock_fetch_by_id.return_value = {
+        "id": "2301.12345", "title": "Test Paper", "authors": ["Alice"],
+        "summary": "This is a test abstract.", "published": "2023-01-15T00:00:00Z",
+        "categories": ["cs.CL"]
+    }
     rc = main(["read", "2301.12345"])
     assert rc == 0
     captured = capsys.readouterr()
-    assert "coming soon" in captured.out.lower()
+    assert "Test Paper" in captured.out
+
+
+@patch("paper_digest.cli.fetch_by_id")
+def test_main_read_not_found(mock_fetch_by_id, capsys):
+    """read command handles missing paper."""
+    mock_fetch_by_id.return_value = None
+    rc = main(["read", "invalid_id"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "not found" in captured.out.lower()
 
 
 @patch("paper_digest.cli.fetch_papers")
