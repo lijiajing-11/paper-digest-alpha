@@ -4,8 +4,8 @@ import argparse
 import sys
 from typing import Any
 
-from paper_digest.arxiv_client import fetch_papers
-from paper_digest.formatter import export_markdown, print_digest
+from paper_digest.arxiv_client import fetch_papers, fetch_by_id
+from paper_digest.formatter import export_markdown, print_digest, print_single_paper
 from paper_digest.sorter import sort_by_relevance
 from paper_digest.summarizer import generate_summary
 
@@ -64,7 +64,12 @@ def _cmd_subscribe(args: argparse.Namespace) -> int:
 
 
 def _cmd_read(args: argparse.Namespace) -> int:
-    print(f"  Read paper {args.arxiv_id} — coming soon!")
+    paper = fetch_by_id(args.arxiv_id)
+    if not paper:
+        print(f"  Paper {args.arxiv_id} not found.")
+        return 1
+    paper["_summary"] = generate_summary(paper)
+    print_single_paper(paper)
     return 0
 
 

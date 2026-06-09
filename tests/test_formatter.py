@@ -114,6 +114,47 @@ def test_print_digest_no_crash(capsys):
     assert "LLM" in captured.out
 
 
+def test_print_digest_shows_summary_inline(capsys):
+    """print_digest renders _summary inline: contribution type, novelty score, keywords."""
+    papers = [
+        {
+            "title": "Inline Summary Paper",
+            "authors": ["Bob"],
+            "summary": "An abstract about transformers.",
+            "published": "2024-03-01T00:00:00Z",
+            "id": "2403.00001",
+            "categories": ["cs.CL"],
+            "_summary": {
+                "contribution_type": "Method / Algorithm",
+                "novelty_score": 8,
+                "keywords": ["transformer", "attention", "efficiency"],
+            },
+        }
+    ]
+    print_digest(papers, "LLM")
+    out = capsys.readouterr().out
+    assert "Method / Algorithm" in out
+    assert "8/10" in out
+    assert "transformer" in out
+
+
+def test_print_digest_no_summary_no_crash(capsys):
+    """print_digest works cleanly when _summary is absent."""
+    papers = [
+        {
+            "title": "Plain Paper",
+            "authors": [],
+            "summary": "",
+            "published": "",
+            "id": "0000.00000",
+            "categories": [],
+        }
+    ]
+    print_digest(papers, "test")
+    out = capsys.readouterr().out
+    assert "Plain Paper" in out
+
+
 def test_print_single_paper_basic(capsys):
     """print_single_paper displays paper details."""
     paper = {

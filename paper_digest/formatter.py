@@ -49,6 +49,19 @@ def print_digest(papers: list[dict[str, Any]], topic: str) -> None:
         content.append(
             f"\n\n  {text}..." if len(summary) > 250 else f"\n\n  {summary.strip()}"
         )
+        summary_info = paper.get("_summary", {})
+        if summary_info:
+            parts: list[str] = []
+            if ct := summary_info.get("contribution_type", ""):
+                parts.append(f"🔬 {ct}")
+            ns = summary_info.get("novelty_score")
+            if ns is not None:
+                parts.append(f"🆕 {ns}/10")
+            kws = summary_info.get("keywords", [])
+            if kws:
+                parts.append(f"🏷 {', '.join(kws[:3])}")
+            if parts:
+                content.append(f"\n  {' · '.join(parts)}", style="dim cyan")
         content.append("\n")
 
         table.add_row(f"{i}.", content)
