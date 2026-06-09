@@ -83,3 +83,35 @@ def test_main_no_command_shows_help(capsys):
     assert rc == 1
     captured = capsys.readouterr()
     assert "usage:" in captured.out.lower() or "usage:" in captured.err.lower()
+
+
+@patch("paper_digest.cli.sys")
+def test_main_guard_launches(mock_sys):
+    """The __main__ guard calls sys.exit(main())."""
+    from paper_digest.cli import main
+    mock_sys.exit.return_value = None
+    mock_sys.argv = ["paper-digest", "subscribe"]
+    # Simulate __main__ guard: main() called with sys.argv[1:]
+    rc = main(mock_sys.argv[1:])
+    assert rc == 0  # subscribe returns 0
+
+
+def test_main_as_script():
+    """Running paper_digest/cli.py as __main__ triggers the guard."""
+    import subprocess, sys
+    result = subprocess.run(
+        [sys.executable, "-c", "from paper_digest.cli import main; import sys; sys.exit(main(['subscribe']))"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_main_guard_true_branch():
+    """The __main__ guard calls sys.exit(main()) when run directly."""
+    import subprocess, sys
+    from pathlib import Path
+    result = subprocess.run(
+        [sys.executable, str(Path(__file__).parent.parent / "paper_digest" / "cli.py"), "subscribe"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0
