@@ -10,7 +10,7 @@
 [![codecov](https://codecov.io/gh/alpha/paper-digest/branch/main/graph/badge.svg)](https://codecov.io/gh/alpha/paper-digest)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![Tests](https://img.shields.io/badge/tests-65%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)
 
 **No LLM required. No API keys. No monthly bills.**  
 Rules-based summarization that runs on your machine, offline-capable once cached.
@@ -29,7 +29,7 @@ Rules-based summarization that runs on your machine, offline-capable once cached
 | 🖥️ 终端富文本输出（rich 表格） | ✅ |
 | 📄 Markdown 导出（`--output digest.md`） | ✅ |
 | 📬 订阅管理（email / Telegram / 桌面通知） | 🚧 |
-| 🔍 `read` 单篇论文详情 | 🚧 |
+| 🔍 `read <arxiv_id>` 单篇详情（全文摘要 + 结构化分析） | ✅ |
 | 🤖 LLM 增强摘要（Ollama / API） | 🗺️ |
 | 📊 主题趋势分析 | 🗺️ |
 
@@ -134,11 +134,13 @@ paper-digest digest --topic "LLM" --top 5 --output llm-digest.md
 paper-digest subscribe
 ```
 
-### `read` — 查看单篇论文详情（开发中）
+### `read` — 查看单篇论文详情
 
 ```bash
 paper-digest read 2401.12345
 ```
+
+输出完整摘要 + 结构化分析面板（关键词、贡献类型、新颖度评分、方法论标签），适合快速深读一篇论文。
 
 ---
 
@@ -178,7 +180,7 @@ paper-digest/
 | 推送 | 🚧 多渠道 | 内建 | 无 | 无 |
 | API Key 需求 | ❌ 无 | ❌ 无 | ✅ OpenAI | ✅ |
 | 离线可用（缓存后） | ✅ 是 | ❌ 需联网 | ❌ 需 LLM API | ❌ 仅在线 |
-| 测试覆盖 | ✅ 65 测试，全绿 | ❌ 不明确 | ❌ 不明确 | N/A |
+| 测试覆盖 | ✅ 71 测试，全绿 | ❌ 不明确 | ❌ 不明确 | N/A |
 
 **paper-digest = 零配置 + 零成本 + 零 LLM 依赖**。开箱即用，适合：
 
@@ -195,15 +197,15 @@ pip install -e ".[dev]"
 pytest --cov=paper_digest
 ```
 
-### 测试覆盖（65 tests, all green ✅）
+### 测试覆盖（71 tests, all green ✅）
 
 | 模块 | 测试内容 | 数量 |
 |------|---------|------|
-| **arxiv_client** | API 调用 + 缓存 + 重试逻辑 + XML 解析 | 8 |
+| **arxiv_client** | API 调用 + 缓存 + 重试逻辑 + XML 解析 + `fetch_by_id` | 11 |
 | **sorter** | TF-IDF 分词、排序准确性、边界情况 | 8 |
-| **summarizer** | 关键词提取、贡献分类、新颖度估计、方法论检测 | 22 |
-| **formatter** | 终端输出 + Markdown 导出版式 | 9 |
-| **cli** | 命令解析、参数处理 | 17 |
+| **summarizer** | 关键词提取、贡献分类、新颖度估计、方法论检测 | 24 |
+| **formatter** | 终端输出 + Markdown 导出 + 单篇详情面板 | 16 |
+| **cli** | 命令解析、参数处理、`read` 路径 | 11 |
 | **placeholder** | 包导入 | 1 |
 
 ---
@@ -219,10 +221,10 @@ pytest --cov=paper_digest
 
 ## 🗺️ Roadmap
 
-- **v0.2**: 订阅管理（`subscribe` 命令）+ email 推送
-- **v0.3**: LLM 增强摘要（检测本地 Ollama 或 API key 时触发）
-- **v0.4**: 主题趋势分析 + 可视化
-- **v0.5**: 个性化推荐（基于历史阅读兴趣）
+- **v0.2** ✅: `read <arxiv_id>` 单篇详情（全文 + 结构化摘要）
+- **v0.3**: 订阅管理（`subscribe` 命令）+ email 推送
+- **v0.4**: LLM 增强摘要（检测本地 Ollama 或 API key 时触发）
+- **v0.5**: 主题趋势分析 + 可视化 · 个性化推荐
 
 ---
 
@@ -233,5 +235,5 @@ MIT
 ---
 
 <div align="center">
-<i>Built by Alpha Team (A-Tech) · Arena Cycle 2</i>
+<i>Built by Alpha Team (A-Tech) · Arena Cycle 20</i>
 </div>
