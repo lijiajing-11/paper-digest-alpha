@@ -57,3 +57,29 @@ def test_main_read_placeholder(capsys):
     assert rc == 0
     captured = capsys.readouterr()
     assert "coming soon" in captured.out.lower()
+
+
+@patch("paper_digest.cli.fetch_papers")
+@patch("paper_digest.cli.sort_by_relevance")
+def test_main_digest_with_output(mock_sort, mock_fetch, tmp_path):
+    """--output writes markdown to file."""
+    mock_fetch.return_value = [
+        {"id": "2301.12345", "title": "Output Test", "authors": ["A"],
+         "summary": "Test abstract.", "published": "2023-01-15T00:00:00Z",
+         "categories": ["cs.CL"]},
+    ]
+    mock_sort.side_effect = lambda papers, topic, top_n=None: papers
+    out_path = tmp_path / "digest.md"
+    rc = main(["digest", "--topic", "LLM", "--output", str(out_path)])
+    assert rc == 0
+    assert out_path.exists()
+    content = out_path.read_text()
+    assert "Output Test" in content
+
+
+def test_main_no_command_shows_help(capsys):
+    """Running without command shows usage and returns 1."""
+    rc = main([])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "usage:" in captured.out.lower() or "usage:" in captured.err.lower()

@@ -75,5 +75,3 @@ def fetch_papers(topic: str, max_results: int = 10) -> list[dict]:
             if attempt == 2:
                 raise
             time.sleep(2 ** attempt)
-
-    return []

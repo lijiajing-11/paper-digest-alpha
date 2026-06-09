@@ -6,7 +6,29 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 import requests
-from paper_digest.arxiv_client import fetch_papers, _load_cache, _save_cache
+from paper_digest.arxiv_client import fetch_papers, _load_cache, _save_cache, _parse_papers
+
+
+def test_parse_papers_extracts_fields(sample_arxiv_atom):
+    """_parse_papers extracts id, title, authors, summary, published, categories."""
+    # Strip the "# fmt: off/on" that conftest injects for formatter compatibility
+    clean_xml = sample_arxiv_atom.replace("  # fmt: off", "").replace("  # fmt: on", "")
+    papers = _parse_papers(clean_xml)
+    assert len(papers) == 2
+
+    p0 = papers[0]
+    assert p0["id"] == "2401.12345v1"
+    assert "Novel Transformer" in p0["title"]
+    assert "Alice Chen" in p0["authors"]
+    assert "improves language understanding" in p0["summary"]
+    assert p0["published"] == "2024-01-15T00:00:00Z"
+    assert "cs.CL" in p0["categories"]
+    assert "cs.AI" in p0["categories"]
+
+    p1 = papers[1]
+    assert p1["id"] == "2401.67890v1"
+    assert "Carol Liu" in p1["authors"]
+    assert len(p1["categories"]) == 1
 
 
 def test_save_and_load_cache(tmp_path):
